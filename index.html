@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>NYC Free WiFi Map — every public hotspot & its range</title>
+  <meta name="description" content="An interactive map of every free / public WiFi hotspot in New York City, each drawn with its estimated coverage range, plus a description and notes." />
+
+  <!-- MapLibre GL JS — WebGL vector-tile rendering (GPU-accelerated, fractional zoom) -->
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ======================= SIDEBAR ======================= -->
+  <aside id="sidebar" class="sidebar">
+    <header class="brand">
+      <div class="brand-text">
+        <h1>NYC Free WiFi</h1>
+        <p>Every public hotspot · coverage range · notes</p>
+      </div>
+      <button id="collapseBtn" class="icon-btn" title="Hide panel" aria-label="Hide panel">‹</button>
+    </header>
+
+    <div class="stats" id="stats">
+      <div class="stat">
+        <span class="stat-num" id="statVisible">—</span>
+        <span class="stat-label">shown</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num" id="statTotal">—</span>
+        <span class="stat-label">total</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num" id="statProviders">—</span>
+        <span class="stat-label">networks</span>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <input id="search" type="search" placeholder="Search name, address, neighborhood…" autocomplete="off" />
+      <button id="clearSearch" class="clear-search" title="Clear" aria-label="Clear search">×</button>
+    </div>
+
+    <div class="filters" id="filters">
+      <section class="filter-group">
+        <div class="filter-head">
+          <h2>Borough</h2>
+          <button class="mini-toggle" data-group="boro" data-action="all">all</button>
+        </div>
+        <div class="chip-row" id="boroFilters"></div>
+      </section>
+
+      <section class="filter-group">
+        <div class="filter-head">
+          <h2>Access</h2>
+          <button class="mini-toggle" data-group="type" data-action="all">all</button>
+        </div>
+        <div class="chip-row" id="typeFilters"></div>
+      </section>
+
+      <section class="filter-group">
+        <div class="filter-head">
+          <h2>Setting</h2>
+          <button class="mini-toggle" data-group="env" data-action="all">all</button>
+        </div>
+        <div class="chip-row" id="envFilters"></div>
+      </section>
+
+      <section class="filter-group">
+        <div class="filter-head">
+          <h2>Network / provider</h2>
+          <div class="filter-head-actions">
+            <button class="mini-toggle" data-group="provider" data-action="all">all</button>
+            <button class="mini-toggle" data-group="provider" data-action="none">none</button>
+          </div>
+        </div>
+        <div class="provider-list" id="providerFilters"></div>
+      </section>
+    </div>
+
+    <footer class="side-foot">
+      <p id="srcLine">Source: NYC Open Data</p>
+      <p class="disclaimer" id="rangeCaveat">Coverage circles are estimates.</p>
+    </footer>
+  </aside>
+
+  <button id="expandBtn" class="expand-btn" title="Show filters" aria-label="Show filters" hidden>☰ Filters</button>
+  <div id="backdrop" class="backdrop" hidden></div>
+
+  <!-- ======================= MAP ======================= -->
+  <main class="map-wrap">
+    <div id="map"></div>
+
+    <!-- basemap + range toggles -->
+    <div class="map-controls">
+      <div class="seg" id="basemapSeg">
+        <button data-base="dark" class="active">Dark</button>
+        <button data-base="light">Light</button>
+        <button data-base="streets">Streets</button>
+      </div>
+      <label class="range-toggle">
+        <input type="checkbox" id="rangeToggle" checked />
+        <span>Show coverage range</span>
+      </label>
+    </div>
+
+    <!-- legend -->
+    <div class="legend" id="legend">
+      <div class="legend-head">
+        <h3>Networks</h3>
+        <button id="legendToggle" class="icon-btn" title="Collapse legend">–</button>
+      </div>
+      <div class="legend-body" id="legendBody"></div>
+      <div class="legend-note" id="legendNote"></div>
+    </div>
+
+    <div class="loading" id="loading"><div class="spinner"></div><span>Loading hotspots…</span></div>
+  </main>
+
+  <!-- data is injected as a global (so the page works from file:// with no server) -->
+  <script src="data/wifi-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
